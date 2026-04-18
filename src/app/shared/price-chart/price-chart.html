@@ -1,0 +1,29 @@
+<div class="chart-container">
+  <div class="chart-wrapper" [style.height.px]="height">
+    <canvas #chartCanvas style="display: none;"></canvas>
+    
+    <!-- Fallback chart visualization -->
+    <div class="chart-fallback">
+      <div class="fallback-icon">📈</div>
+      <h3 class="fallback-title">Price Chart</h3>
+      <p class="fallback-text" *ngIf="!priceHistory">Loading price data...</p>
+      <p class="fallback-text" *ngIf="priceHistory">
+        Chart visualization available with {{ priceHistory.prices.length }} data points
+      </p>
+      <div class="price-summary" *ngIf="priceHistory && priceHistory.prices.length > 0">
+        <div class="price-item">
+          <span class="label">Current:</span>
+          <span class="value">${{ priceHistory.prices[priceHistory.prices.length - 1].price | number:'1.2-2' }}</span>
+        </div>
+        <div class="price-item">
+          <span class="label">Highest:</span>
+          <span class="value">${{ getMaxPrice() | number:'1.2-2' }}</span>
+        </div>
+        <div class="price-item">
+          <span class="label">Lowest:</span>
+          <span class="value">${{ getMinPrice() | number:'1.2-2' }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

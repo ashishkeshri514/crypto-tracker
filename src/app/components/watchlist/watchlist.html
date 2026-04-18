@@ -1,0 +1,77 @@
+<div class="watchlist-container">
+  <!-- Header Section -->
+  <div class="watchlist-header">
+    <div class="header-content">
+      <h1 class="page-title">My Watchlist</h1>
+      <p class="page-subtitle">Track your favorite cryptocurrencies in one place</p>
+    </div>
+    <div class="header-actions" *ngIf="watchlistCoins.length > 0">
+      <button 
+        class="refresh-btn"
+        (click)="refreshWatchlist()"
+        [disabled]="isLoading"
+        type="button">
+        <span class="btn-icon">🔄</span>
+        <span class="btn-text">Refresh</span>
+      </button>
+      <button 
+        class="clear-btn"
+        (click)="clearWatchlist()"
+        [disabled]="isLoading"
+        type="button">
+        <span class="btn-icon">🗑️</span>
+        <span class="btn-text">Clear All</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Loading State -->
+  <div class="loading-container" *ngIf="isLoading && watchlistCoins.length === 0">
+    <div class="loading-spinner"></div>
+    <p class="loading-text">Loading your watchlist...</p>
+  </div>
+
+  <!-- Error State -->
+  <div class="error-container" *ngIf="error && !isLoading">
+    <div class="error-icon">⚠️</div>
+    <h3 class="error-title">Unable to load watchlist</h3>
+    <p class="error-message">{{ error }}</p>
+    <button class="retry-btn" (click)="refreshWatchlist()" type="button">
+      Try Again
+    </button>
+  </div>
+
+  <!-- Empty Watchlist -->
+  <div class="empty-watchlist" *ngIf="!isLoading && !error && watchlistCoins.length === 0">
+    <div class="empty-icon">⭐</div>
+    <h3 class="empty-title">Your watchlist is empty</h3>
+    <p class="empty-message">
+      Start building your watchlist by adding cryptocurrencies from the dashboard.
+      Click the star icon on any coin to add it to your favorites.
+    </p>
+    <a routerLink="/dashboard" class="browse-btn">
+      <span class="btn-icon">📊</span>
+      <span class="btn-text">Browse Cryptocurrencies</span>
+    </a>
+  </div>
+
+  <!-- Watchlist Results -->
+  <div class="watchlist-results" *ngIf="!isLoading && !error && watchlistCoins.length > 0">
+    <div class="results-info">
+      <p class="results-count">
+        {{ watchlistCoins.length }} coin{{ watchlistCoins.length !== 1 ? 's' : '' }} in your watchlist
+      </p>
+    </div>
+
+    <!-- Coins Grid -->
+    <div class="coins-grid">
+      <app-crypto-card
+        *ngFor="let coin of watchlistCoins; trackBy: trackByCoinId"
+        [coin]="coin"
+        [showWatchlistButton]="true"
+        (watchlistToggle)="onWatchlistToggle($event)"
+        class="coin-card-wrapper">
+      </app-crypto-card>
+    </div>
+  </div>
+</div>

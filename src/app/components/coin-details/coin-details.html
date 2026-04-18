@@ -1,0 +1,153 @@
+<div class="coin-details-container">
+  <!-- Loading State -->
+  <div class="loading-container" *ngIf="isLoading && !coin">
+    <div class="loading-spinner"></div>
+    <p class="loading-text">Loading coin details...</p>
+  </div>
+
+  <!-- Error State -->
+  <div class="error-container" *ngIf="error && !isLoading">
+    <div class="error-icon">⚠️</div>
+    <h3 class="error-title">Unable to load coin details</h3>
+    <p class="error-message">{{ error }}</p>
+    <div class="error-actions">
+      <button class="retry-btn" (click)="loadCoinDetails()" type="button">
+        Try Again
+      </button>
+      <button class="back-btn" (click)="goBack()" type="button">
+        Back to Dashboard
+      </button>
+    </div>
+  </div>
+
+  <!-- Coin Details Content -->
+  <div class="coin-content" *ngIf="coin && !error">
+    <!-- Header Section -->
+    <div class="coin-header">
+      <button class="back-button" (click)="goBack()" type="button">
+        ← Back
+      </button>
+      
+      <div class="coin-info">
+        <div class="coin-basic-info">
+          <img [src]="coin.image" [alt]="coin.name + ' logo'" class="coin-logo">
+          <div class="coin-title">
+            <h1 class="coin-name">{{ coin.name }}</h1>
+            <span class="coin-symbol">{{ coin.symbol }}</span>
+            <span class="coin-rank" *ngIf="coin.market_cap_rank">#{{ coin.market_cap_rank }}</span>
+          </div>
+        </div>
+        
+        <div class="coin-actions">
+          <button 
+            class="watchlist-btn"
+            [class.active]="isInWatchlist()"
+            (click)="onWatchlistToggle()"
+            type="button">
+            <span class="btn-icon">{{ isInWatchlist() ? '★' : '☆' }}</span>
+            <span class="btn-text">{{ isInWatchlist() ? 'Remove' : 'Watch' }}</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Price Section -->
+      <div class="price-section">
+        <div class="current-price">
+          {{ cryptoService.formatCurrency(coin.current_price) }}
+        </div>
+        <div class="price-changes">
+          <div class="price-change" 
+               [ngClass]="getPercentageClass(coin.price_change_percentage_24h)">
+            {{ cryptoService.formatPercentage(coin.price_change_percentage_24h) }} (24h)
+          </div>
+          <div class="price-change" 
+               *ngIf="coin.price_change_percentage_7d"
+               [ngClass]="getPercentageClass(coin.price_change_percentage_7d)">
+            {{ cryptoService.formatPercentage(coin.price_change_percentage_7d) }} (7d)
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Chart Section -->
+    <div class="chart-section">
+      <div class="chart-header">
+        <h2 class="chart-title">Price Chart</h2>
+        <div class="timeframe-selector">
+          <button 
+            *ngFor="let timeframe of timeframes"
+            class="timeframe-btn"
+            [class.active]="selectedTimeframe === timeframe.value"
+            (click)="onTimeframeChange(timeframe.value)"
+            type="button">
+            {{ timeframe.label }}
+          </button>
+        </div>
+      </div>
+      
+      <app-price-chart 
+        [priceHistory]="priceHistory"
+        [coinName]="coin.name"
+        [height]="400">
+      </app-price-chart>
+    </div>
+
+    <!-- Market Data Section -->
+    <div class="market-data-section">
+      <h2 class="section-title">Market Data</h2>
+      
+      <div class="data-grid">
+        <div class="data-item">
+          <span class="label">Market Cap</span>
+          <span class="value">{{ cryptoService.formatCurrency(coin.market_cap) }}</span>
+        </div>
+        
+        <div class="data-item">
+          <span class="label">24h Volume</span>
+          <span class="value">{{ cryptoService.formatCurrency(coin.total_volume) }}</span>
+        </div>
+        
+        <div class="data-item">
+          <span class="label">24h High</span>
+          <span class="value">{{ cryptoService.formatCurrency(coin.high_24h) }}</span>
+        </div>
+        
+        <div class="data-item">
+          <span class="label">24h Low</span>
+          <span class="value">{{ cryptoService.formatCurrency(coin.low_24h) }}</span>
+        </div>
+        
+        <div class="data-item" *ngIf="coin.ath">
+          <span class="label">All-Time High</span>
+          <span class="value">{{ cryptoService.formatCurrency(coin.ath) }}</span>
+        </div>
+        
+        <div class="data-item" *ngIf="coin.atl">
+          <span class="label">All-Time Low</span>
+          <span class="value">{{ cryptoService.formatCurrency(coin.atl) }}</span>
+        </div>
+        
+        <div class="data-item" *ngIf="coin.circulating_supply">
+          <span class="label">Circulating Supply</span>
+          <span class="value">{{ coin.circulating_supply | number:'1.0-0' }} {{ coin.symbol }}</span>
+        </div>
+        
+        <div class="data-item" *ngIf="coin.total_supply">
+          <span class="label">Total Supply</span>
+          <span class="value">{{ coin.total_supply | number:'1.0-0' }} {{ coin.symbol }}</span>
+        </div>
+        
+        <div class="data-item" *ngIf="coin.max_supply">
+          <span class="label">Max Supply</span>
+          <span class="value">{{ coin.max_supply | number:'1.0-0' }} {{ coin.symbol }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Description Section -->
+    <div class="description-section" *ngIf="coin.description">
+      <h2 class="section-title">About {{ coin.name }}</h2>
+      <div class="description-content" [innerHTML]="coin.description"></div>
+    </div>
+  </div>
+</div>

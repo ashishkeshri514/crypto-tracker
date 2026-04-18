@@ -1,0 +1,23 @@
+<div class="search-container">
+  <div class="search-input-wrapper">
+    <input
+      type="text"
+      class="search-input"
+      placeholder="Search cryptocurrencies..."
+      [(ngModel)]="searchTerm"
+      (input)="onSearchInput($any($event.target).value || '')"
+      autocomplete="off"
+    >
+    <div class="search-icons">
+      <span class="search-icon" *ngIf="!searchTerm">🔍</span>
+      <button 
+        class="clear-button" 
+        *ngIf="searchTerm"
+        (click)="clearSearch()"
+        type="button"
+        aria-label="Clear search">
+        ✕
+      </button>
+    </div>
+  </div>
+</div>

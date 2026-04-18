@@ -1,0 +1,48 @@
+<div class="crypto-card" [routerLink]="['/coin', coin.id]">
+  <div class="card-header">
+    <div class="coin-info">
+      <img [src]="coin.image" [alt]="coin.name + ' logo'" class="coin-logo">
+      <div class="coin-details">
+        <h3 class="coin-name">{{ coin.name }}</h3>
+        <span class="coin-symbol">{{ coin.symbol }}</span>
+      </div>
+    </div>
+    <div class="coin-rank" *ngIf="coin.market_cap_rank">
+      #{{ coin.market_cap_rank }}
+    </div>
+  </div>
+
+  <div class="card-body">
+    <div class="price-section">
+      <div class="current-price">
+        {{ cryptoService.formatCurrency(coin.current_price) }}
+      </div>
+      <div class="price-change" 
+           [style.color]="cryptoService.getPercentageColor(coin.price_change_percentage_24h)">
+        {{ cryptoService.formatPercentage(coin.price_change_percentage_24h) }}
+      </div>
+    </div>
+
+    <div class="market-data">
+      <div class="data-item">
+        <span class="label">Market Cap</span>
+        <span class="value">{{ cryptoService.formatCurrency(coin.market_cap) }}</span>
+      </div>
+      <div class="data-item">
+        <span class="label">Volume (24h)</span>
+        <span class="value">{{ cryptoService.formatCurrency(coin.total_volume) }}</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card-footer" *ngIf="showWatchlistButton">
+    <button 
+      class="watchlist-btn"
+      [class.active]="isInWatchlist()"
+      (click)="onWatchlistToggle(); $event.stopPropagation()"
+      type="button">
+      <span class="btn-icon">{{ isInWatchlist() ? '★' : '☆' }}</span>
+      <span class="btn-text">{{ isInWatchlist() ? 'Remove' : 'Watch' }}</span>
+    </button>
+  </div>
+</div>
